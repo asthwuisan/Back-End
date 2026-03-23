@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import com.backend.demo.service.BookService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,43 +18,28 @@ import org.springframework.web.bind.annotation.RestController;
 import com.backend.demo.dto.BookDto;
 import com.backend.demo.model.Book;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/v1/books")
 public class BookController {
-    List<Book> books = new ArrayList<>();
-
+    private final BookService bookService;
     @GetMapping
     public List<Book> getAllBooks() {
-        return books;
+        return bookService.getAllBooks();
     }
 
     @PostMapping
     public Book createBook(@RequestBody BookDto bookDto){
-        Book book = new Book();
-        book.setId(bookDto.getId());
-        book.setTitle(bookDto.getTitle());
-        book.setAuthor(bookDto.getAuthor());
-        book.setIsbn(bookDto.getIsbn());
-
-        books.add(book);
-        return book;
+        return bookService.createBook(bookDto);
     }
 
     @PutMapping("/{id}")
-    public List<Book> updateData(@PathVariable("id") Long id, @RequestBody BookDto bookDto){
-        for (Book book : books) {
-            if (Objects.equals(book.getId(), id)) {
-                book.setAuthor(bookDto.getAuthor());
-                book.setTitle(bookDto.getTitle());
-                book.setIsbn(bookDto.getIsbn());
-            }
-        }
-        return books;
+    public Book updateData(@PathVariable("id") Long id, @RequestBody BookDto bookDto){
+        return bookService.updateBook(id, bookDto);
     }
 
     @DeleteMapping("/{id}")
-    public List<Book> deleteDate(@PathVariable("id") Long id){
-        books.removeIf(book -> Objects.equals(book.getId(), id));
-        return books;
+    public void deleteDate(@PathVariable("id") Long id){
+        bookService.deleteBook(id);
     }
 }
